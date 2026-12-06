@@ -1,3 +1,38 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for vaultwarden
+
+- name: Install and Set Up Dependencies
+  ansible.builtin.include_tasks: subtasks/prerequisites.yml
+
+- name: Configure Caddy
+  ansible.builtin.blockinfile:
+    path: /etc/caddy/Caddyfile
+    marker: "# {mark} ANSIBLE MANAGED BLOCK:  ac-rpi4.tail19c2f.ts.net"
+    block:  |
+      ac-rpi4.tail19c2f.ts.net {
+          bind 100.88.246.122
+          reverse_proxy {{ vaultwarden_bind_address }}:{{ vaultwarden_local_port }}
+          request_body {
+              max_size 525MB
+          }
+      }
+  become: true
+  notify: Restart Caddy
+
+- name: Start Vaultwarden container
+  community.docker.docker_container:
+    name: "vaultwarden"
+    image: "{{ vaultwarden_image }}"
+    pull: true
+    restart_policy: unless-stopped
+    env:
+      DOMAIN: "{{ vaultwarden_domain }}"
+      SIGNUPS_ALLOWED: "{{ vaultwarden_signup_allowed }}"
+      TZ: "{{ vaultwarden_timezone }}"
+    volumes:
+      - "{{ vaultwarden_data_dir }}:/data"
+    published_ports:
+      - "{{ vaultwarden_bind_address }}:{{ vaultwarden_local_port }}:80"
+  become: true
+  notify: Restart Vaultwarden container

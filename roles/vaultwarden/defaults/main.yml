@@ -1,3 +1,20 @@
-#SPDX-License-Identifier: MIT-0
 ---
 # defaults file for vaultwarden
+
+vaultwarden_domain: "https://ac-rpi4.tail19c2f.ts.net"
+vaultwarden_local_port: 8082
+vaultwarden_data_dir: /opt/vaultwarden/data
+vaultwarden_backup_dir: /opt/vaultwarden/backup
+
+# Optional: reverse-proxy bind address (localhost keeps Vaultwarden behind a reverse proxy)
+vaultwarden_bind_address: "127.0.0.1"
+
+# Vaultwarden environment configuration
+vaultwarden_signup_allowed: "true"
+vaultwarden_timezone: "CT"
+
+# Container image
+vaultwarden_image: "vaultwarden/server:latest"
+
+# Reverse proxy / connection method
+vaultwarden_use_tailscale: true            # serve over Tailscale (HTTPS autoprovisioned)
