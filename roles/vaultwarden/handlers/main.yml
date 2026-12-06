@@ -1,3 +1,16 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # handlers file for vaultwarden
+
+- name: Restart Vaultwarden container
+  community.docker.docker_container:
+    name: "vaultwarden"
+    state: started
+  become: true
+  listen: Restart Vaultwarden container
+
+- name: Restart Caddy
+  ansible.builtin.systemd:
+    name: caddy
+    state: restarted
+  become: true

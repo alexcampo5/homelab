@@ -1,15 +1,32 @@
 ---
 
+
 - name: Install Relevant Packages
-  ansible.butilin.package:
+  ansible.builtin.package:
     name:
       - docker
-      - sqlite
+      - caddy
+      - tailscale
     state: present
+  become: true
 
 - name: Enable Docker Service
   ansible.builtin.service:
-    name: docker
+    name: "{{ item }}"
     state: started
     enabled: true
+  loop:
+    - docker
+    - caddy
+    - tailscaled
+  become: true
 
+- name: Create data and backup directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0700"
+  loop:
+    - "{{ vaultwarden_data_dir }}"
+    - "{{ vaultwarden_backup_dir }}"
+  become: true
